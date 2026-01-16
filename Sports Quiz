@@ -1,0 +1,94 @@
+const questions = [
+    {
+        question: "Which country won the 2010 FIFA World Cup?",
+        answers: ["Brazil", "Spain", "Germany", "France"],
+        correct: 1
+    },
+    {
+        question: "How many players are on a basketball court (one team)?",
+        answers: ["4", "5", "6", "7"],
+        correct: 1
+    },
+    {
+        question: "In tennis, what is the score after deuce?",
+        answers: ["40-40", "Advantage", "Tie-break", "Reset"],
+        correct: 1
+    },
+    {
+        question: "Which sport uses a shuttlecock?",
+        answers: ["Tennis", "Badminton", "Squash", "Cricket"],
+        correct: 1
+    },
+    {
+        question: "Which country hosts the Tour de France?",
+        answers: ["Italy", "USA", "France", "Belgium"],
+        correct: 2
+    }
+];
+
+let currentQuestion = 0;
+let score = 0;
+
+const questionText = document.getElementById("question");
+const answersBox = document.getElementById("answers");
+const nextBtn = document.getElementById("next-btn");
+const resultBox = document.getElementById("result");
+const scoreText = document.getElementById("score");
+
+function loadQuestion() {
+    const q = questions[currentQuestion];
+    questionText.textContent = q.question;
+
+    answersBox.innerHTML = "";
+
+    q.answers.forEach((ans, index) => {
+        const btn = document.createElement("button");
+        btn.textContent = ans;
+        btn.classList.add("answer-btn");
+        btn.onclick = () => selectAnswer(index);
+        answersBox.appendChild(btn);
+    });
+}
+
+function selectAnswer(selectedIndex) {
+    const q = questions[currentQuestion];
+    const answerButtons = document.querySelectorAll(".answer-btn");
+
+    answerButtons.forEach((btn, index) => {
+        btn.disabled = true;
+
+        if (index === q.correct) btn.classList.add("correct");
+        else if (index === selectedIndex) btn.classList.add("wrong");
+    });
+
+    if (selectedIndex === q.correct) score++;
+
+    nextBtn.classList.remove("hidden");
+}
+
+nextBtn.addEventListener("click", () => {
+    currentQuestion++;
+    if (currentQuestion < questions.length) {
+        nextBtn.classList.add("hidden");
+        loadQuestion();
+    } else {
+        showResult();
+    }
+});
+
+function showResult() {
+    document.getElementById("quiz-box").classList.add("hidden");
+    resultBox.classList.remove("hidden");
+    scoreText.textContent = `${score} / ${questions.length}`;
+}
+
+function restartGame() {
+    currentQuestion = 0;
+    score = 0;
+    resultBox.classList.add("hidden");
+    document.getElementById("quiz-box").classList.remove("hidden");
+    nextBtn.classList.add("hidden");
+    loadQuestion();
+}
+
+loadQuestion();
